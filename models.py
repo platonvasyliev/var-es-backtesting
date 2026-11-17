@@ -41,20 +41,43 @@ def student_t(r):
     return -(loc + scale * q99), -(loc + scale * q975), -(loc - scale * tail)
 
 
-def skewed_t(r):
-    # Hansen's skewed t: mean, variance, tail thickness and skewness are all
-    # estimated. arch works better with returns in percent.
-    res = arch_model(r * 100, mean="Constant", vol="Constant", dist="skewt").fit(disp="off")
-    mu = res.params["mu"] / 100
-    sigma = np.sqrt(res.params["sigma2"]) / 100
-    shape = res.params[["eta", "lambda"]].to_numpy()
-
+def skewt_risk(mu, sigma, shape):
     dist = SkewStudent()
     q99, q975 = dist.ppf(np.array([0.01, 0.025]), shape)
     # no closed form for ES here, so average the quantiles below 2.5%
     u = 0.025 * (np.arange(1000) + 0.5) / 1000
     tail = dist.ppf(u, shape).mean()
     return -(mu + sigma * q99), -(mu + sigma * q975), -(mu + sigma * tail)
+
+
+def skewed_t(r):
+    # Hansen's skewed t: mean, variance, tail thickness and skewness are all
+    # estimated. arch works better with returns in percent.
+    res = arch_model(r * 100, mean="Constant", vol="Constant", dist="skewt").fit(disp="off")
+    mu = res.params["mu"] / 100
+    sigma = np.sqrt(res.params["sigma2"]) / 100
+    return skewt_risk(mu, sigma, res.params[["eta", "lambda"]].to_numpy())
+
+
+def fit_garch(r, dist):
+    res = arch_model(r * 100, mean="Constant", vol="GARCH", p=1, q=1, dist=dist).fit(disp="off")
+    sigma = np.sqrt(res.forecast(horizon=1, reindex=False).variance.iloc[0, 0]) / 100
+    return res, res.params["mu"] / 100, sigma
+
+
+def garch(r):
+    # same skewed t as above, but the volatility changes every day
+    res, mu, sigma = fit_garch(r, "skewt")
+    return skewt_risk(mu, sigma, res.params[["eta", "lambda"]].to_numpy())
+
+
+def filtered_hs(r):
+    # GARCH fitted with normal errors only to get the volatility path. The
+    # tail shape comes from the past standardised returns, rescaled to
+    # tomorrow's volatility.
+    res, mu, sigma = fit_garch(r, "normal")
+    z = np.asarray(res.std_resid)
+    return historical(mu + sigma * z)
 
 
 def ewma(r, lam=0.94):
@@ -71,4 +94,6 @@ MODELS = {
     "Student-t": student_t,
     "Skewed t": skewed_t,
     "EWMA": ewma,
+    "GARCH skewed t": garch,
+    "Filtered HS": filtered_hs,
 }
