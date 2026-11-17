@@ -60,14 +60,20 @@ def skewed_t(r):
 
 
 def fit_garch(r, dist):
-    res = arch_model(r * 100, mean="Constant", vol="GARCH", p=1, q=1, dist=dist).fit(disp="off")
-    sigma = np.sqrt(res.forecast(horizon=1, reindex=False).variance.iloc[0, 0]) / 100
-    return res, res.params["mu"] / 100, sigma
+    """GARCH(1,1) with a constant mean. Returns the fit, the mean, tomorrow's
+    volatility and the volatility on each day of the window."""
+    # arch rescales the data itself if returns are too small (bond ETFs)
+    res = arch_model(r * 100, mean="Constant", vol="GARCH", p=1, q=1, dist=dist,
+                     rescale=True).fit(disp="off")
+    unit = 100 * res.scale
+    sigma = np.sqrt(res.forecast(horizon=1, reindex=False).variance.iloc[0, 0]) / unit
+    vols = np.asarray(res.conditional_volatility) / unit
+    return res, res.params["mu"] / unit, sigma, vols
 
 
 def garch(r):
     # same skewed t as above, but the volatility changes every day
-    res, mu, sigma = fit_garch(r, "skewt")
+    res, mu, sigma, _ = fit_garch(r, "skewt")
     return skewt_risk(mu, sigma, res.params[["eta", "lambda"]].to_numpy())
 
 
@@ -75,7 +81,7 @@ def filtered_hs(r):
     # GARCH fitted with normal errors only to get the volatility path. The
     # tail shape comes from the past standardised returns, rescaled to
     # tomorrow's volatility.
-    res, mu, sigma = fit_garch(r, "normal")
+    res, mu, sigma, _ = fit_garch(r, "normal")
     z = np.asarray(res.std_resid)
     return historical(mu + sigma * z)
 
