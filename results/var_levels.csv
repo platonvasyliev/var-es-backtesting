@@ -1,0 +1,10 @@
+model,full sample,2023-26,last day
+Historical simulation,0.0238,0.0179,0.0203
+Normal,0.0196,0.0166,0.0154
+Student-t,0.0246,0.0186,0.0174
+Skewed t,0.0253,0.0186,0.0190
+EWMA,0.0178,0.0146,0.0104
+GARCH skewed t,0.0202,0.0159,0.0134
+Filtered HS,0.0205,0.0167,0.0140
+DCC-GARCH,0.0198,0.0164,0.0157
+t-copula,0.0192,0.0161,0.0159

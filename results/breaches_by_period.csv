@@ -1,0 +1,11 @@
+model,2008 crisis,Euro crisis 2011,Covid crash 2020,Rates shock 2022,Tariff shock 2025,Rally 2023-26
+Historical simulation,18.0,4.0,9.0,6.0,4.0,8.0
+Normal,22.0,6.0,10.0,10.0,4.0,12.0
+Student-t,17.0,4.0,9.0,8.0,4.0,7.0
+Skewed t,16.0,3.0,8.0,5.0,4.0,8.0
+EWMA,6.0,3.0,6.0,6.0,2.0,14.0
+GARCH skewed t,5.0,2.0,4.0,4.0,2.0,11.0
+Filtered HS,6.0,2.0,3.0,3.0,2.0,12.0
+DCC-GARCH,5.0,2.0,4.0,3.0,2.0,12.0
+t-copula,5.0,2.0,4.0,6.0,2.0,13.0
+Expected,1.5,0.7,0.5,2.5,0.2,9.6
