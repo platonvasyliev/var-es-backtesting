@@ -37,6 +37,26 @@ This page has the same results plus how to run the code.
   March 2020). The portfolio's daily returns have a kurtosis of 20, against 3 for a normal
   distribution.
 
+## How the test works
+
+The project only tests forecasts: nothing is traded on them and the weights stay equal. For
+each model, every trading day:
+
+1. Take the last 500 daily returns.
+2. Estimate the distribution of tomorrow's return and read off the 99% VaR, the loss that
+   should be exceeded on 1 day in 100.
+3. Compare it with what the portfolio really returned the next day. A larger loss than the
+   VaR is a breach.
+4. Move the window one day forward and repeat, 5,057 times.
+
+Example: for 3 April 2025 Filtered HS forecast a VaR of 1.4% and the portfolio lost 1.9%, a
+breach. For 30 October 2026 the VaR was also 1.4% and the loss 0.8%, no breach.
+
+The true distribution of tomorrow's return cannot be observed, so counting breaches is how
+a model is judged. A good model has the right number, not the fewest: too many means it
+understates risk, too few means it asks for more capital than needed. Breaches should also
+be spread out, not bunched together in a crisis.
+
 ## Models
 
 Every model uses only the 500 trading days before the forecast date. They answer two
