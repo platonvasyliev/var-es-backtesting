@@ -8,6 +8,14 @@ backtests a bank's model validation team would use.
 The question: which models hold up, in which crises do they fail, and what do they say
 about risk after the calm rally of 2023-2026?
 
+**In short:** filtered historical simulation is the only model that passes every test.
+Letting volatility change over time matters more than the shape of the tails, and the most
+complex models do not do better. Measured risk is low today (99% VaR of 1.4%), but a repeat
+of 2008 would take it to 6.7%.
+
+**[Read the report (PDF, 6 pages)](VaR_ES_Backtesting_Report.pdf)** for the full write-up.
+This page has the same results plus how to run the code.
+
 ## Portfolio and data
 
 | ETF | Asset class | Weight |
@@ -86,18 +94,19 @@ Christoffersen 1.6%, so the Christoffersen test is somewhat conservative with th
 | t-copula | 69 | 0.014 | 0.017 | 0% | 7 | 0.031 | 1.9% |
 
 Red zone = share of 250-day windows with 10 or more breaches. A p-value below 0.05 means
-the model fails that test.
+the model fails that test. A model passes the traffic light if it is never in the red zone;
+Filtered HS was in the yellow zone 19% of the time.
 
 1. **Filtered HS is the only model that passes every test**, and it needs less capital on
    average (2.1%) than the fat-tailed static models (2.5%).
 2. **Normal tails fail badly:** 122 breaches instead of 51.
 3. **Fat tails fix the level, not the timing.** Student-t and skewed t pass the ES test
-   but their breaches cluster: 16-18 in the 2008 crisis alone.
+   but their breaches cluster: 16 and 17 in the 2008 crisis alone.
 4. **Volatility that changes over time matters most.** Every GARCH-based model stays out
    of the red zone. Skewed t against GARCH skewed t (same tails): red zone from 7.4% to 0%,
    worst 250-day window from 18 breaches to 8.
 5. **More complex is not better.** DCC-GARCH and the t-copula come close but do not beat
-   Filtered HS. More parameters means more estimation error.
+   Filtered HS. A likely reason is that more parameters bring more estimation error.
 
 ![VaR in 2007-2009](results/crisis_2008.png)
 
@@ -120,8 +129,9 @@ adjust within days, the static ones take months.
 **2022.** Stocks and Treasuries fell together. Their DCC correlation averaged -0.38 from
 2007 to 2021 and has been positive on 72% of days since 2022, so the portfolio is less
 diversified now than its history suggests. The t-copula had 6 breaches in 2022 against 3 for
-DCC-GARCH: its correlations are averaged over two years, so in March 2022 it still used
--0.18 for stocks against Treasuries while DCC was already at -0.05.
+DCC-GARCH. One likely reason is that its correlations are averaged over two years, so they
+react slowly: in the second half of 2022 it still used -0.04 on average for stocks against
+Treasuries, while DCC averaged +0.11.
 
 ![Stock-bond correlation](results/stock_bond_correlation.png)
 
@@ -129,8 +139,8 @@ DCC-GARCH: its correlations are averaged over two years, so in March 2022 it sti
 
 - **Low measured risk after calm years.** The reactive models lowered their VaR during the
   rally (Filtered HS as low as 1.1%) and then had more breaches than expected (11-14
-  against 9.6), while the slow static models had fewer (7-8). This is the procyclicality
-  of VaR: risk looks lowest after a calm period.
+  against 9.6), while the slow static models had fewer (7-8), except the normal model (12).
+  This is the procyclicality of VaR: risk looks lowest after a calm period.
 - **April 2025.** After the tariff announcement every model was breached on 3 and 4 April.
   The reactive models then raised their VaR and had no further breaches; the static ones
   were breached again on 7 and 10 April.
@@ -177,6 +187,8 @@ the repository; the forecasts and results are.
 | `run.py` | Rolling forecasts |
 | `backtest.py` | The four tests |
 | `report.py` | Stress periods, stressed VaR, charts |
+| `results/` | Forecasts, test results, tables and charts |
+| `VaR_ES_Backtesting_Report.pdf` | The written report |
 
 ## Limitations
 
